@@ -1,177 +1,59 @@
 #!/usr/bin/env node
-/**
- * Preflight. Run this BEFORE the interview, not after the first failure.
- *
- *   node scripts/doctor.mjs            check everything
- *   node scripts/doctor.mjs --probe    also spend one API call to read the balance
- *
- * Every check that can fail deep inside a build with a misleading message is
- * checked here with an honest one. The three that actually bite:
- *
- *   - a STRIPPED ffmpeg on PATH. It carries ~50 filters and silently lacks
- *     scale, fps, psnr and the webp muxer, then fails with "No option name
- *     near ..." or "Unable to choose an output format", both of which read as
- *     a mistake in your command rather than a missing feature.
- *   - no KIE_AI_API_KEY, which only matters if you are generating assets.
- *   - playwright-core resolving from the wrong directory. It is required from
- *     the BUILD folder, not from the skill.
- */
-
-import fs from "node:fs";
-import path from "node:path";
+// Preflight for a scroll-craft build. Exits 1 if anything required is missing.
+//
+//   node doctor.mjs
+//
+// Required: Node 18+, an ffmpeg that has the scale filter (and ffprobe), Google Chrome or a
+// CHROME_PATH, and playwright-core resolvable from the current folder for the harness.
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
-import { paths } from "./workspace.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { resolveWorkspace } from "./workspace.mjs";
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
 const rows = [];
-const add = (sev, name, ok, detail, fix) => rows.push({ sev, name, ok, detail, fix });
+const check = (name, ok, detail, required = true) => rows.push({ name, ok, detail, required });
+const run = (cmd, args) => { try { return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
 
-const run = (cmd, args) => {
-  try {
-    return execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return null;
-  }
-};
-
-// ---------------------------------------------------------------- node ----
 const major = Number(process.versions.node.split(".")[0]);
-add("required", "node", major >= 18, `v${process.versions.node}`,
-  "Install Node 18 or newer.");
+check("node 18+", major >= 18, `v${process.versions.node}`);
 
-// -------------------------------------------------------------- ffmpeg ----
-function globWinGet() {
-  const home = process.env.USERPROFILE || process.env.HOME || "";
-  const base = path.join(home, "AppData/Local/Microsoft/WinGet/Packages");
-  if (!fs.existsSync(base)) return [];
-  const out = [];
-  for (const d of fs.readdirSync(base)) {
-    if (!/^Gyan\.FFmpeg/i.test(d)) continue;
-    const inner = path.join(base, d);
-    for (const e of fs.readdirSync(inner)) {
-      const p = path.join(inner, e, "bin/ffmpeg.exe");
-      if (fs.existsSync(p)) out.push(p);
-    }
-  }
-  return out;
+const ffCandidates = [process.env.SCROLLCRAFT_FFMPEG, "ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg"].filter(Boolean);
+let ff = null;
+for (const c of ffCandidates) {
+  const filters = run(c, ["-hide_banner", "-filters"]);
+  if (filters && / scale /.test(filters)) { ff = c; break; }
 }
+check("ffmpeg with scale filter", !!ff, ff || "not found, or only a cut-down build (set SCROLLCRAFT_FFMPEG)");
+check("ffprobe", !!run("ffprobe", ["-version"]), run("ffprobe", ["-version"]) ? "found" : "not on PATH");
 
-const candidates = [
-  process.env.SCROLLCRAFT_FFMPEG,
-  "ffmpeg",
-  ...globWinGet(),
-  "/usr/local/bin/ffmpeg",
-  "/opt/homebrew/bin/ffmpeg",
-  "/usr/bin/ffmpeg",
-  "/snap/bin/ffmpeg",
-].filter(Boolean);
-
-let ffmpeg = null, filterCount = 0;
-for (const c of candidates) {
-  const out = run(c, ["-hide_banner", "-filters"]);
-  if (!out) continue;
-  const n = out.split("\n").length;
-  if (n > filterCount) { filterCount = n; ffmpeg = c; }
-  if (n > 200) break;
+function findChrome() {
+  const list = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/opt/google/chrome/chrome",
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+  ].filter(Boolean);
+  return list.find((p) => fs.existsSync(p)) || null;
 }
-add("required", "ffmpeg (full build)", filterCount > 200,
-  ffmpeg ? `${ffmpeg}  (${filterCount} filters)` : "not found",
-  "A stripped ffmpeg lacks scale/fps/psnr and the webp muxer. Install a full build (Windows: winget install Gyan.FFmpeg) or set SCROLLCRAFT_FFMPEG to one.");
+const chrome = findChrome();
+check("Google Chrome (has the h264 decoder)", !!chrome, chrome || "not found, set CHROME_PATH");
 
-if (ffmpeg && filterCount > 200) {
-  const enc = run(ffmpeg, ["-hide_banner", "-encoders"]) || "";
-  add("optional", "  └ libwebp encoder", /libwebp/.test(enc),
-    /libwebp/.test(enc) ? "present" : "missing",
-    "Posters fall back to JPEG. Not fatal, just heavier.");
-}
+let pw = null;
+try { pw = createRequire(path.join(process.cwd(), "noop.js")).resolve("playwright-core"); } catch { /* reported below */ }
+check("playwright-core (for shoot.mjs)", !!pw, pw ? path.dirname(pw) : "run: npm i playwright-core  (in the build folder)");
 
-// ---------------------------------------------------------- playwright ----
-let pw = false, pwWhere = "";
-try {
-  createRequire(path.join(process.cwd(), "package.json"))("playwright-core");
-  pw = true; pwWhere = "resolves from cwd";
-} catch {
-  try {
-    createRequire(path.join(HERE, "package.json"))("playwright-core");
-    pw = true; pwWhere = "resolves from the skill, but NOT from cwd";
-  } catch { pwWhere = "not installed"; }
-}
-add("verify", "playwright-core", pw, pwWhere,
-  "Run `npm i playwright-core` inside the build folder. Only needed for the verification pass.");
+const ws = resolveWorkspace();
+const reg = path.join(ws.workspace, "FINGERPRINTS.md");
+check("workspace", true, `${ws.workspace} (${ws.source})`, false);
+check("fingerprint registry", fs.existsSync(reg), fs.existsSync(reg) ? reg : "missing: node workspace.mjs --ensure", false);
 
-const chrome = [
-  process.env.SCROLLCRAFT_CHROME,
-  // Windows
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  // macOS
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/Applications/Chromium.app/Contents/MacOS/Chromium",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  // Linux
-  "/usr/bin/google-chrome",
-  "/usr/bin/google-chrome-stable",
-  "/usr/bin/chromium",
-  "/usr/bin/chromium-browser",
-  "/snap/bin/chromium",
-].find((p) => p && fs.existsSync(p));
-add("verify", "Chrome", Boolean(chrome), chrome || "not found",
-  "Install Chrome, or set SCROLLCRAFT_CHROME to an executable.");
-
-// ------------------------------------------------------------- kie key ----
-function findKey() {
-  if (process.env.KIE_AI_API_KEY) return "env";
-  let dir = process.cwd();
-  for (let i = 0; i < 8; i++) {
-    const p = path.join(dir, ".env");
-    if (fs.existsSync(p) && /^\s*KIE_AI_API_KEY\s*=\s*\S+/m.test(fs.readFileSync(p, "utf8"))) return p;
-    const up = path.dirname(dir);
-    if (up === dir) break;
-    dir = up;
-  }
-  return null;
-}
-const keyWhere = findKey();
-add("optional", "KIE_AI_API_KEY", Boolean(keyWhere), keyWhere || "not set",
-  "Only needed to GENERATE imagery. Building from your own photos and footage needs no key and no spend. Copy .env.example to .env to set one.");
-
-// ----------------------------------------------------------- workspace ----
-let ws = null;
-try {
-  ws = paths();
-  add("required", "workspace", true, `${ws.workspace}\n      via ${ws.via}`, "");
-  add("optional", "  └ registry", fs.existsSync(ws.fingerprints),
-    fs.existsSync(ws.fingerprints) ? "present" : "not created yet",
-    "Run `node scripts/workspace.mjs --ensure` to create it.");
-} catch (e) {
-  add("required", "workspace", false, e.message, "Fix or delete the offending .scrollcraft.json.");
-}
-
-// -------------------------------------------------------------- report ----
-const mark = (r) => (r.ok ? "\u001b[32m ok \u001b[0m" : r.sev === "required" ? "\u001b[31mFAIL\u001b[0m" : "\u001b[33mwarn\u001b[0m");
-console.log("\nscrollcraft preflight\n");
+let failed = 0;
 for (const r of rows) {
-  console.log(` [${mark(r)}] ${r.name.padEnd(22)} ${r.detail}`);
-  if (!r.ok && r.fix) console.log(`        ${"\u001b[2m"}${r.fix}${"\u001b[0m"}`);
+  const mark = r.ok ? "ok  " : r.required ? "FAIL" : "warn";
+  if (!r.ok && r.required) failed++;
+  console.log(`${mark}  ${r.name.padEnd(38)} ${r.detail}`);
 }
-
-const hardFails = rows.filter((r) => !r.ok && r.sev === "required");
-const softFails = rows.filter((r) => !r.ok && r.sev !== "required");
-console.log("");
-if (hardFails.length) {
-  console.log(`\u001b[31m${hardFails.length} required check(s) failed. Fix these before building.\u001b[0m\n`);
-  process.exit(1);
-}
-console.log(softFails.length
-  ? `\u001b[33mReady, with ${softFails.length} optional item(s) missing (see above).\u001b[0m\n`
-  : "\u001b[32mReady.\u001b[0m\n");
-
-if (process.argv.includes("--probe") && keyWhere) {
-  const { execFileSync: x } = await import("node:child_process");
-  try {
-    console.log("credit: " + x(process.execPath, [path.join(HERE, "kie.mjs"), "probe"], { encoding: "utf8" }).trim().replace(/^credit:\s*/, ""));
-  } catch (e) { console.log("balance probe failed: " + e.message); }
-}
+console.log(failed ? `\n${failed} required item(s) missing.` : "\nready.");
+process.exit(failed ? 1 : 0);

@@ -21,6 +21,8 @@ is missing, add a row to `MODELS` in the script and a recipe in `models/`.
 | Image, hero/final | `nano-banana-pro` | Nano Banana 2 Pro | [models/nano-banana.md](models/nano-banana.md) |
 | Image with readable text | `gpt-image` | GPT Image 2 | [models/gpt-image.md](models/gpt-image.md) |
 | Photoreal faces, thumbnail finals | `gpt-image-hd` | GPT Image 2 @ quality=high | [models/gpt-image.md](models/gpt-image.md) |
+| Real-face edit, non-Google/OpenAI (untested) | `seedream-edit` | Seedream 4.5 Edit via fal | [models/seedream-edit.md](models/seedream-edit.md) |
+| Higgsfield own photo model via Soul ID (untested) | `soul-v2` | SOUL V2 via Higgsfield | [models/soul.md](models/soul.md) |
 | Video, default (image-to-video, start frame required) | `kling` | Kling 3.0 Pro via Higgsfield | [models/higgsfield.md](models/higgsfield.md) |
 | Video, draft lane | `veo-fast` | Veo 3.1 Fast | [models/veo.md](models/veo.md) |
 | Video, hero | `veo` | Veo 3.1 | [models/veo.md](models/veo.md) |
@@ -122,8 +124,7 @@ python3 execution/generate_media.py --prompt "slow push in" \
    realism before the full run. Price is not quality: in one public benchmark a
    Kling 3.0 clip at about $0.60 matched a Seedance 2.5 clip at about $3.23 on
    selfie-style UGC, while Seedance won on legible text. Say each run's cost in
-   the report so the comparison is visible. (source: Nate Herk, "This ONE GPT-6
-   Astra Skill Replaces Your Higgsfield Subscription", ingested 2026-10-01)
+   the report so the comparison is visible.
 8. **Per-use API vs flat subscription is a break-even call.** Below roughly 16 to
    50 clips a month (varies by plan) pay-per-use wins, above it a subscription
    does, and anything programmatic or bulk favors the API. Higgsfield's pay-per-use

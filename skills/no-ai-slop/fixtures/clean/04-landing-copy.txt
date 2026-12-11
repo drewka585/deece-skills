@@ -1,0 +1,1 @@
+Your booking page should take one tap from the email. Ours opens with your calendar already filtered to the next five business days, so a prospect picks a time without scrolling. Setup takes one afternoon and runs on your own account.

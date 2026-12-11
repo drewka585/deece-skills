@@ -18,10 +18,10 @@ or into `~/.claude/skills/` to have them everywhere.
 | Skill | What it does |
 |---|---|
 | [`premium-web`](skills/premium-web/SKILL.md) | Design and build a premium website, landing page or UI screen the DeeCe way. |
-| [`scroll-craft`](skills/scroll-craft/SKILL.md) | Build a premium, scroll-driven interactive landing page for any business. |
+| [`scroll-craft`](skills/scroll-craft/SKILL.md) | DeeCe's method for scroll-driven landing pages, for any kind of business. |
 | [`canvas-ui`](skills/canvas-ui/SKILL.md) | Add Canvas UI creative effects (WebGL + html-in-canvas wrappers like Liquid, Glass, Shatter, Asciify, ASCII Object) to a frontend project. |
 | [`test-improve`](skills/test-improve/SKILL.md) | Verify visual/UI work in a real browser before calling it done. |
-| [`no-ai-slop`](skills/no-ai-slop/SKILL.md) | Edit drafts into sharper, more human writing while preserving the writer's personal voice, or detect AI-slop patterns without rewriting. |
+| [`no-ai-slop`](skills/no-ai-slop/SKILL.md) | DeeCe's edit pass for anything a person outside the agency will read. |
 | [`generate`](skills/generate/SKILL.md) | Generate images and videos via AI model APIs. |
 | [`mg-teardown`](skills/mg-teardown/SKILL.md) | Tear down the motion graphics in a reference video by measuring timing, easing, stagger and layout from native frame rate frames, write each beat up as a JSON spec, then rebuild it as a reusable HTML and GSAP beat (rendered with HyperFrames or any headless browser renderer) and check the render against the source frame by frame. |
 | [`editor-v1`](skills/editor-v1/SKILL.md) | Edit a talking-head recording into a 16:9 documentary-style video in the EDITOR V1 style. |

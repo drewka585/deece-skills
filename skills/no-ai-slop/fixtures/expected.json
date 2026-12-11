@@ -1,0 +1,62 @@
+{
+  "bad": {
+    "01-reply-email.txt": [
+      "greeting-line",
+      "binary-contrast",
+      "dash",
+      "banned-word",
+      "say-the-word",
+      "sign-off",
+      "process-bleed"
+    ],
+    "02-social-post.txt": [
+      "throat-clearing",
+      "rhetorical-setup",
+      "negative-listing",
+      "recap-ending"
+    ],
+    "03-landing-copy.txt": [
+      "marketing-cliche",
+      "fake-strong-verb",
+      "semicolon"
+    ],
+    "04-announcement.txt": [
+      "puffery",
+      "ing-analysis",
+      "weasel",
+      "banned-word"
+    ],
+    "05-client-update.txt": [
+      "where-landed",
+      "real-modifier",
+      "banned-word"
+    ],
+    "06-proof-claim.txt": [
+      "invented-proof"
+    ],
+    "07-markdown-link.txt": [
+      "markdown-link",
+      "banned-word"
+    ],
+    "08-colon-reveal.txt": [
+      "colon-reveal",
+      "dramatic-fragment"
+    ],
+    "09-hedges-hyphens.txt": [
+      "hedged-benefit",
+      "hyphen-stack",
+      "banned-word"
+    ],
+    "10-ranges-filler.txt": [
+      "dash",
+      "filler-phrase"
+    ]
+  },
+  "clean": [
+    "01-audit-reply.txt",
+    "02-scheduling.txt",
+    "03-build-note.txt",
+    "04-landing-copy.txt",
+    "05-test-writeup.txt"
+  ]
+}

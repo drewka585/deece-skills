@@ -1,80 +1,54 @@
 #!/usr/bin/env bash
-# scrollcraft: encode a clip for scrubbing, not for playback.
+# Encode a clip so it scrubs under the scroll wheel.
 #
-# A normal web encode puts a keyframe every 2-5 seconds. Scrubbing seeks to an
-# arbitrary time, and the decoder must walk from the previous keyframe to get
-# there, so a sparse-GOP file feels like mud under the wheel while playing back
-# perfectly. Dense keyframes cost file size and buy responsiveness. That trade
-# is the entire point of this script.
+#   encode.sh in.mp4 out.mp4                 desktop: 1080p, keyframe every 8 frames, crf 20
+#   encode.sh in.mp4 out-m.mp4 mobile        phone:   720p,  keyframe every 4 frames, crf 24
+#   encode.sh in.mp4 out.mp4 desktop 23      fourth argument overrides crf (grainy footage: 22 to 23)
+#   SCROLLCRAFT_CRF=23 encode.sh in.mp4 out.mp4
 #
-#   ./encode.sh in.mp4 out.mp4            desktop master  (1080p, -g 8, crf 20)
-#   ./encode.sh in.mp4 out-m.mp4 mobile   phone variant   (720p,  -g 4, crf 24)
+# Why: a browser seeking to an arbitrary time decodes forward from the last keyframe. Web
+# encodes put keyframes seconds apart, so they play smoothly and scrub badly. Close keyframes
+# make the file bigger and the scrub immediate. The audio track is dropped because a scrubbed
+# clip is never heard, and an audio track only adds weight and autoplay restrictions.
 #
-# CRF override, for the grain-heavy worlds assets.md warns about (marine snow,
-# bioluminescence, smoke, film grain). A dense GOP doubles the cost of grain, so
-# a world like that wants 22-23 rather than the default 20:
-#
-#   ./encode.sh in.mp4 out.mp4 desktop 23        fourth positional argument
-#   SCROLLCRAFT_CRF=23 ./encode.sh in.mp4 out.mp4    or the env var
-#
-# The positional argument wins over the env var; with neither, the defaults
-# below are unchanged.
-#
-# Audio is stripped: these clips are scrubbed, never played, and a muted track
-# is dead weight plus an autoplay-policy hazard.
+# Set SCROLLCRAFT_FFMPEG to a specific binary if the one on PATH is a cut-down build.
 set -euo pipefail
 
-# Resolve a FULL ffmpeg build. Several toolchains (Remotion, some Electron apps)
-# put a stripped ffmpeg on PATH that carries maybe 50 filters and silently lacks
-# scale/fps/tile. It fails with "No option name near ..." on any filter chain,
-# which reads like a syntax error in your command rather than a missing filter.
-# Count the filters and go looking for a real build if the count is low.
-pick_ffmpeg() {
-  local cand
-  for cand in \
-    "${SCROLLCRAFT_FFMPEG:-}" \
-    "$(command -v ffmpeg 2>/dev/null || true)" \
-    "${HOME:-/nonexistent}"/AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_*/ffmpeg-*-full_build/bin/ffmpeg.exe \
-    /usr/local/bin/ffmpeg /opt/homebrew/bin/ffmpeg /usr/bin/ffmpeg /snap/bin/ffmpeg
-  do
-    [ -n "$cand" ] && [ -x "$cand" ] || continue
-    if [ "$("$cand" -hide_banner -filters 2>/dev/null | wc -l)" -gt 200 ]; then
-      echo "$cand"; return 0
-    fi
+usage() { echo "usage: encode.sh <in> <out> [desktop|mobile] [crf]" >&2; exit 2; }
+[ $# -ge 2 ] || usage
+IN="$1"; OUT="$2"; MODE="${3:-desktop}"
+[ -f "$IN" ] || { echo "no such input: $IN" >&2; exit 2; }
+
+# A cut-down ffmpeg (bundled by some apps) lacks the scale filter and fails with a confusing
+# parse error, so prefer a binary that actually lists it.
+find_ffmpeg() {
+  local c
+  for c in "${SCROLLCRAFT_FFMPEG:-}" "$(command -v ffmpeg 2>/dev/null || true)" \
+           /opt/homebrew/bin/ffmpeg /usr/local/bin/ffmpeg /usr/bin/ffmpeg; do
+    [ -n "$c" ] && [ -x "$c" ] || continue
+    if "$c" -hide_banner -filters 2>/dev/null | grep -q ' scale '; then echo "$c"; return 0; fi
   done
-  echo "ERROR: no full ffmpeg build found. Set SCROLLCRAFT_FFMPEG to one." >&2
+  echo "encode.sh: no ffmpeg with the scale filter found. Install a full build or set SCROLLCRAFT_FFMPEG." >&2
   return 1
 }
-FFMPEG="$(pick_ffmpeg)"
-FFPROBE="$(dirname "$FFMPEG")/ffprobe"
-[ -x "$FFPROBE" ] || FFPROBE="$(command -v ffprobe)"
+FF="$(find_ffmpeg)"
 
-IN="${1:?usage: encode.sh <in> <out> [mobile|desktop] [crf]}"
-OUT="${2:?usage: encode.sh <in> <out> [mobile|desktop] [crf]}"
-MODE="${3:-desktop}"
-
-if [ "$MODE" = "mobile" ]; then
-  SCALE="scale=-2:720"; GOP=4; CRF=24
-else
-  SCALE="scale=-2:1080"; GOP=8; CRF=20
-fi
-
-# Positional beats env var beats the mode default.
-CRF="${4:-${SCROLLCRAFT_CRF:-$CRF}}"
-case "$CRF" in
-  ''|*[!0-9]*) echo "ERROR: crf must be an integer, got '$CRF'" >&2; exit 1 ;;
+case "$MODE" in
+  mobile)  HEIGHT=720;  GOP=4; CRF_DEFAULT=24 ;;
+  desktop) HEIGHT=1080; GOP=8; CRF_DEFAULT=20 ;;
+  *) usage ;;
 esac
+CRF="${4:-${SCROLLCRAFT_CRF:-$CRF_DEFAULT}}"
+[[ "$CRF" =~ ^[0-9]+$ ]] && [ "$CRF" -ge 10 ] && [ "$CRF" -le 40 ] || { echo "crf must be 10 to 40, got $CRF" >&2; exit 2; }
 
 mkdir -p "$(dirname "$OUT")"
-
-"$FFMPEG" -y -hide_banner -loglevel error -i "$IN" \
+"$FF" -hide_banner -loglevel error -y -i "$IN" \
   -an \
-  -vf "${SCALE}:flags=lanczos,format=yuv420p" \
-  -c:v libx264 -profile:v high -preset slow -crf "$CRF" \
-  -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 \
+  -vf "scale=-2:'min(${HEIGHT},ih)':flags=lanczos,format=yuv420p" \
+  -c:v libx264 -preset slow -crf "$CRF" \
+  -g "$GOP" -keyint_min "$GOP" -sc_threshold 0 -bf 0 \
   -movflags +faststart \
   "$OUT"
 
-SIZE=$(du -h "$OUT" | cut -f1)
-DUR=$("$FFPROBE" -v error -show_entries format=duration -of csv=p=0 "$OUT")
-echo "$OUT  ${SIZE}  ${DUR}s  gop=${GOP}  crf=${CRF}"
+bytes=$(wc -c < "$OUT" | tr -d ' ')
+echo "encoded $OUT ($MODE, keyframe every $GOP frames, crf $CRF, $((bytes / 1024)) KB)"

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Business name | what changes for the visitor</title>
+  <meta name="description" content="Who it is for and the outcome, under 155 characters.">
+  <link rel="stylesheet" href="scrollcraft.css">
+  <style>
+    /* Theme here. Override tokens, never edit scrollcraft.css. */
+    :root {
+      --sc-canvas: #0e0d0c; --sc-surface: #191715;
+      --sc-ink: #f3eee7; --sc-ink-soft: #a89f95;
+      --sc-accent: #e4572e; --sc-accent-ink: #140f0c;
+      --sc-font-display: "Inter Tight", system-ui, sans-serif;
+      --sc-font-text: "Inter", system-ui, sans-serif;
+    }
+    .bar { position: fixed; inset: 0 0 auto; z-index: var(--sc-z-chrome); display: flex; justify-content: space-between;
+      align-items: center; padding: 18px var(--sc-gutter); }
+    .bar a { text-decoration: none; font-weight: 600; }
+    .cta { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
+      background: var(--sc-accent); color: var(--sc-accent-ink); font-weight: 650; text-decoration: none; }
+    .hero-copy { position: absolute; left: var(--sc-gutter); bottom: 12vh; z-index: var(--sc-z-copy); max-width: 40rem; }
+    .stage-copy { position: absolute; inset: auto var(--sc-gutter) 14vh; z-index: var(--sc-z-copy); }
+    .rail { gap: 24px; padding-inline: var(--sc-gutter); }
+    .rail article { width: min(78vw, 420px); aspect-ratio: 4 / 5; background: var(--sc-surface); border-radius: var(--sc-r-lg);
+      padding: 28px; display: flex; flex-direction: column; justify-content: flex-end;
+      box-shadow: 0 24px 48px -24px rgb(var(--sc-shadow-color) / 0.5); }
+    .close { display: grid; place-items: center; text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- data-sc-src on a non-video layer is its provenance for the x-ray view: video, still, real or code -->
+  <header class="bar" data-sc-src="code">
+    <a href="#top" aria-label="Home">Brand</a>
+    <a class="cta" href="#book" data-sc-magnet="0.2">The one action</a>
+  </header>
+
+  <main id="top">
+    <!-- Act 1: scrub. The clip moves under the reader's hand; the headline greets (in = 0). -->
+    <section data-sc-act="scrub" data-sc-span="2.2" data-sc-dwell="0.25" aria-labelledby="h-hero">
+      <div class="sc-stage">
+        <img class="sc-stage__poster" data-sc-src="still" alt="" src="assets/hero-first-frame.webp">
+        <video muted playsinline preload="auto" data-sc-scrub data-sc-src="assets/hero.mp4" data-sc-src-mobile="assets/hero-m.mp4"></video>
+        <div class="sc-scrim sc-scrim--lead"></div>
+        <div class="hero-copy">
+          <h1 id="h-hero" class="sc-display sc-display--xl" data-sc-cue="0 0.7 0" data-sc-kinetic="lines">The promise, in the reader's words</h1>
+          <p class="sc-lede" data-sc-cue="0 0.7 0">One sentence that says who this is for and what changes for them.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 2: pin. The frame holds while the argument advances line by line. -->
+    <section data-sc-act="pin" data-sc-span="2.4" data-sc-drift="#14110f" aria-labelledby="h-tension">
+      <div class="sc-stage">
+        <div class="stage-copy sc-copy sc-copy--trail">
+          <!-- greets (in = 0) so the stage is never empty while it slides in -->
+          <h2 id="h-tension" class="sc-display sc-display--lg" data-sc-cue="0 0.5 0" data-sc-kinetic="words">The cost, named plainly</h2>
+          <!-- a middle act never holds: its last cue closes before the stage leaves -->
+          <p class="sc-display sc-display--md" data-sc-cue="0.45 1 0.25 0.15">Then the turn, the thing that changes it.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 3: pan. Lateral travel reads as options. -->
+    <section data-sc-act="pan" data-sc-span="3" aria-label="What you can choose">
+      <div class="sc-stage">
+        <div class="rail" data-sc-pan="0.08">
+          <article data-sc-src="real"><h3>Option one</h3><p>What it is, in one line.</p></article>
+          <article data-sc-src="real"><h3>Option two</h3><p>What it is, in one line.</p></article>
+          <article data-sc-src="real"><h3>Option three</h3><p>What it is, in one line.</p></article>
+          <article data-sc-src="real"><h3>Option four</h3><p>What it is, in one line.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Act 4: flow. An ordinary section, revealed once on entry. -->
+    <section class="sc-section" data-sc-act="flow" aria-labelledby="h-proof">
+      <div class="sc-wrap sc-stack" data-sc-in data-sc-stagger="80">
+        <h2 id="h-proof" class="sc-display sc-display--md">Why it holds up</h2>
+        <p class="sc-body">Proof the owner supplied. No number goes on this page unless someone can show where it came from.</p>
+      </div>
+    </section>
+
+    <!-- Act 5: the close resolves and holds (one-value cue). -->
+    <section id="book" data-sc-act="pin" data-sc-span="1.4" aria-labelledby="h-close">
+      <div class="sc-stage close">
+        <div class="sc-copy sc-copy--center">
+          <h2 id="h-close" class="sc-display sc-display--lg" data-sc-cue="0.02">The last thing they should feel</h2>
+          <p data-sc-cue="0.06"><a class="cta" href="#" data-sc-magnet="0.25">The one action</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="scrollcraft.js"></script>
+  <script>ScrollCraft.mount(document.body);</script>
+</body>
+</html>

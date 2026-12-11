@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Phone check</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #111; color: #eee; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 4px; border-top: 1px solid #333; vertical-align: top; word-break: break-word; }
+  td:first-child { color: #999; width: 42%; }
+  .ok { color: #5fd38d; } .bad { color: #ff7a6b; } .wait { color: #f2c94c; }
+  video { width: 100%; margin-top: 12px; background: #000; }
+  p { color: #999; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Phone check</h1>
+<p>Screenshot this whole page and send it back. Nothing is uploaded anywhere.</p>
+<table id="t"></table>
+<video id="v" muted playsinline preload="auto"></video>
+<script>
+  // Deploy beside the site and open as phone-check.html?clip=assets/01-m.mp4
+  var rows = document.getElementById('t');
+  function row(k, v, cls) {
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td></td><td></td>';
+    tr.children[0].textContent = k;
+    tr.children[1].textContent = v;
+    if (cls) tr.children[1].className = cls;
+    rows.appendChild(tr);
+    return tr.children[1];
+  }
+  function mq(q) { return window.matchMedia(q).matches; }
+  var t0 = performance.now();
+  function ms() { return Math.round(performance.now() - t0) + ' ms'; }
+
+  row('browser', navigator.userAgent);
+  row('viewport', innerWidth + ' x ' + innerHeight + ' at ' + (window.devicePixelRatio || 1) + 'x');
+  row('screen', screen.width + ' x ' + screen.height);
+  row('reduced motion', mq('(prefers-reduced-motion: reduce)') ? 'on' : 'off');
+  row('data saver', navigator.connection && navigator.connection.saveData ? 'on' : 'off or unknown');
+  row('connection', navigator.connection ? (navigator.connection.effectiveType || '?') : 'unknown');
+  row('pointer', mq('(pointer: coarse)') ? 'coarse (touch)' : 'fine');
+  row('hover', mq('(hover: hover)') ? 'yes' : 'no');
+  row('memory hint', navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'unknown');
+  var h264 = document.createElement('video').canPlayType('video/mp4; codecs="avc1.640028"');
+  row('h264 support', h264 || 'no', h264 ? 'ok' : 'bad');
+
+  var clip = new URLSearchParams(location.search).get('clip');
+  var v = document.getElementById('v');
+  if (!clip) {
+    row('clip', 'add ?clip=path/to/clip.mp4 to the address', 'wait');
+  } else {
+    var fetchCell = row('fetch', 'waiting', 'wait');
+    var loadCell = row('first frame', 'waiting', 'wait');
+    var seekCell = row('seek to middle', 'waiting', 'wait');
+    var playCell = row('muted play', 'waiting', 'wait');
+    fetch(clip).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      fetchCell.textContent = Math.round(b.size / 1024) + ' KB in ' + ms();
+      fetchCell.className = 'ok';
+      v.src = URL.createObjectURL(b);
+      v.addEventListener('loadeddata', function () {
+        loadCell.textContent = v.videoWidth + 'x' + v.videoHeight + ', ' + v.duration.toFixed(2) + ' s, at ' + ms();
+        loadCell.className = 'ok';
+        var started = performance.now();
+        v.addEventListener('seeked', function () {
+          seekCell.textContent = 'landed at ' + v.currentTime.toFixed(2) + ' s in ' + Math.round(performance.now() - started) + ' ms';
+          seekCell.className = 'ok';
+          v.play().then(function () {
+            playCell.textContent = 'plays';
+            playCell.className = 'ok';
+            setTimeout(function () { v.pause(); }, 600);
+          }).catch(function (e) {
+            playCell.textContent = 'blocked: ' + e.name + ' (battery saver or autoplay policy)';
+            playCell.className = 'bad';
+          });
+        }, { once: true });
+        v.currentTime = v.duration / 2;
+      }, { once: true });
+      v.addEventListener('error', function () {
+        loadCell.textContent = 'decode error ' + (v.error ? v.error.code : '?');
+        loadCell.className = 'bad';
+      });
+      v.load();
+    }).catch(function (e) {
+      fetchCell.textContent = 'failed: ' + e.message;
+      fetchCell.className = 'bad';
+    });
+    setTimeout(function () {
+      [loadCell, seekCell, playCell].forEach(function (c) {
+        if (c.className === 'wait') { c.textContent = 'no answer after 10 s'; c.className = 'bad'; }
+      });
+    }, 10000);
+  }
+</script>
+</body>
+</html>

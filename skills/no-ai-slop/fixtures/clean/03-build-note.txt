@@ -1,0 +1,1 @@
+I rebuilt our reply handling last month. Every inbound lead now gets an answer within the hour, written from the campaign's own sender, and anyone who asks to stop is removed from every sequence the same day. The hard part was the opt-out sweep, because each workspace stores leads differently.

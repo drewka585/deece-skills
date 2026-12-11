@@ -1,0 +1,1 @@
+I looked at the three pages you sent. The pricing page loads in about six seconds on a phone, which is where most of your traffic lands. I can cut that to under two by compressing the hero video and dropping the chat widget script. Want me to start Thursday?

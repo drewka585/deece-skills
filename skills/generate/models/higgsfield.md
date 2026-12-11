@@ -28,7 +28,7 @@ python3 execution/generate_media.py --prompt "..." --model seedance-2.5 --ref ST
 
 Add `--dry-run` (no network, no `--yes` needed) to get the quote. `--ref` is the first
 frame, `--end-frame` the last. `--aspect` is ignored: see Notes. The usual `--yes` gate
-and the cumulative `GENERATE_USD_CAP` ($40 default since 2026-10-08) both apply.
+and the cumulative `GENERATE_USD_CAP` (no default since 2026-11-13, when Drew removed the cap, so it bites only when the env var is set) both apply.
 
 ## Endpoints (base `https://api.higgsfield.ai`, header `Authorization: Key KEYID:SECRET`)
 
@@ -115,7 +115,7 @@ https://docs.higgsfield.ai/docs/concepts/billing-and-retention.md
 - Drew is claiming a promo that lowers both. Do not lower the numbers in `MODELS` until a
   funded run's balance delta shows the promo is applied.
 - Credits expire one year after they are added.
-- At the old $15 `GENERATE_USD_CAP` (now $40), one Seedance 10s 1080p run ($11.37) fits and a second
+- At the old $15 `GENERATE_USD_CAP` (later $40, removed 2026-11-13), one Seedance 10s 1080p run ($11.37) fits and a second
   does not. Kling 10s is $1.12.
 
 ## Notes

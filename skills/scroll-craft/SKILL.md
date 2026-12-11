@@ -1,445 +1,292 @@
 ---
 name: scroll-craft
 description: >
-  Build a premium, scroll-driven interactive landing page for any business:
-  a service company, a physical product, a food brand, a drink brand. Scroll
-  becomes the timeline. Video scrubs frame by frame under the wheel, sections
-  pin and advance, rails pan sideways, headlines assemble line by line, the page
-  ground shifts colour as you travel, and the pointer moves things that are not
-  scrolling. Interviews the human first (their vibe, their journey, one unbroken
-  world or distinct scenes, and what assets they already own), then picks a page
-  grammar and a signature move so no two builds share a skeleton, generates
-  photoreal assets through kie.ai or builds from the user's own footage and
-  photos, writes real semantic HTML on a design-system floor, and verifies the
-  result by screenshotting its own scroll. Use for
-  "scrollytelling", "scroll animation site", "a site where scrolling plays a
-  video", "Apple-style landing page", "3D scroll world", "interactive landing
-  page", "make my brand a scroll experience", "make it feel different", "this
-  looks like a template", "a unique scroll site", or any request for a site that
-  should feel like an experience rather than a document.
+  DeeCe's method for scroll-driven landing pages, for any kind of business: a
+  service firm, a product, a restaurant, a drinks brand. The reader's scroll drives
+  the page like a playhead. Clips scrub under the wheel, stages hold while their
+  copy advances, rails travel sideways, headings build line by line, the background
+  color changes between chapters and some things answer the pointer. It interviews
+  the owner first, chooses one of eight page grammars plus a one-off signature
+  interaction so builds never share a skeleton, sources assets from the owner's own
+  footage or the generate skill, writes semantic HTML on a small attribute-driven
+  engine, and proves the result with a scroll harness that photographs every act.
+  Use for "scrollytelling", "scroll animation site", "a site where scrolling plays
+  a video", "Apple-style landing page", "3D scroll world", "interactive landing
+  page", "make my brand a scroll experience", "make it feel different", "this looks
+  like a template", "a unique scroll site", or any page that should feel like an
+  experience rather than a document.
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion
 ---
 
 # scroll-craft
 
-Scroll is the only input every visitor already knows how to use. This skill
-treats it as a timeline: the wheel is a scrubber, the page is a film with real
-text on top, and each section behaves differently enough that the visitor keeps
-going to find out what the next one does.
+A scroll page is a short film the reader directs with one finger. Every act gets a
+different behavior, one moment is built to be remembered, and the words stay real,
+selectable HTML on top of the picture. This skill is how DeeCe plans, builds and checks
+those pages. It sits after `premium-web` (references and tokens) and before
+`test-improve` (the visual gate), and it works on its own as well.
 
-**What you produce:** an interview brief, a page grammar, a customer-journey map,
-a feeling curve with one engineered peak, a scroll score, one signature move,
-generated assets, one real HTML page on a token-driven design floor, and a strip
-of screenshots proving it holds up at every scroll position.
+**A run leaves behind:** `BRIEF.md` (interview, journey, feeling curve, peak), a chosen
+page grammar with the reasons the others lost, a signature interaction, a fingerprint check
+against earlier builds, a score of devices per act, the assets, one HTML page on the
+engine, a harness report with contact sheets, and a new row in the fingerprint registry.
 
-## What this is not
+```
+SKILL.md                    this method
+engine/scrollcraft.js|css   the runtime, copied into each build and never edited there
+references/grammars.md      the eight page grammars, signature moves, the fingerprint gate
+references/feeling.md       the feeling curve, the peak, the feel check
+references/devices.md       every data-sc-* device, cue rules, composing acts, worldflight
+references/assets.md        art direction, footage, generation, encoding, phone variants
+references/taste.md         the design floor and the refuse list
+references/verify.md        the harness, the manual passes, phones
+scripts/doctor.mjs          preflight
+scripts/workspace.mjs       where builds and the registry live
+scripts/serve.mjs           local server with byte ranges (video seeking needs them)
+scripts/shoot.mjs           the scroll harness
+scripts/encode.sh           scrub-ready video encodes
+templates/page.html         starter page wired to the engine
+templates/FINGERPRINTS.md   empty registry for a new workspace
+templates/phone-check.html  on-device diagnostic for phone-only bugs
+```
 
-It is not "generate a flythrough and drop text on it." That approach produces
-one device applied to a whole page, and every site built that way is
-recognisable at a glance: same claymation diorama, same centred copy, same
-`01 / 06` counter, same "scroll to explore" nudge. Five sections that behave
-identically are one section shown five times.
+## Five convictions
 
-Four rules follow from that, and they are the spine of this skill:
+1. **Each act does something different.** Four or more device families per page, never
+   the same one twice in a row. Five sections with the same behavior are one idea
+   repeated, and readers stop scrolling when they can predict the next screen.
+2. **Photographic unless the brand is drawn.** Clay dioramas and soft low-poly worlds are
+   the fastest way to look generated. Use them only when the brand itself lives there.
+3. **Structure is chosen, not inherited.** Color and imagery change between builds
+   easily. Navigation, hero, act order and ending do not, unless someone decides them.
+   `references/grammars.md` makes that decision explicit and checks it.
+4. **Feeling before devices.** Write what the reader should feel act by act and pick the
+   single moment they will describe to a friend. Devices are chosen to cause those
+   feelings, not the other way round.
+5. **Nothing is done until it has been scrolled.** A scroll page has a different frame
+   at every position. The harness walks them all and a person reads the sheets.
 
-1. **Variety is the product.** A page uses at least four device families and
-   never the same device twice in a row. Read [references/devices.md](references/devices.md).
-2. **The world is photographic unless the brand is genuinely illustrated.**
-   Soft matte low-poly clay diorama is banned as a default. Read
-   [references/worlds.md](references/worlds.md).
-3. **No continuous chain.** A single unbroken camera flight is the most
-   expensive and most fragile thing you can build, and it exists only to hide
-   cuts between scenes. Vary the device instead and the cut disappears for free,
-   because the visitor is not watching one film. Chain only when the brief is
-   literally "one continuous journey."
-4. **A different world is not a different page.** The device kit varies how a
-   page looks. Structure is a separate axis, and it has to be decided
-   deliberately or every build inherits the same skeleton. The first four builds
-   did exactly that. Read [references/uniqueness.md](references/uniqueness.md).
+## Step 0: Interview the owner
 
-## Step 0: The interview
+Ask before planning or generating anything. A page built from guesses comes back looking
+like the previous page built from guesses. Ask these in one message, in plain words:
 
-**Always interview the human before generating anything.** Not a brief you
-inferred from the brand name, not a plan you present for approval. Actual
-questions, asked, answered, written down. A page built from assumptions comes
-back looking like the last page built from assumptions.
+1. Describe the feel in three to five words, and name up to three references from
+   anywhere except websites: a film, a record sleeve, a shop interior, a magazine, a game.
+2. Walk me through the page as you imagine scrolling it. What comes first, what next,
+   what last?
+3. Where should it feel calm and where should it feel loud?
+4. What should a visitor feel at each stage, and what is the one moment they should
+   remember afterwards?
+5. What should this page do that you have not seen another site do?
+6. How far from clean and minimal are you willing to go? (Offer the range in
+   `references/grammars.md`: dense, editorial, playful, retro, brutal, maximal, quiet.)
+7. Should the page feel like one continuous place the camera travels through, or like a
+   set of separate scenes?
+8. What do you already have? Footage, photos, product shots, a brand kit, clips of
+   yourself. "Nothing" is a fine answer.
 
-The skill is a range instrument, not a house style. The human brings intent and
-whatever assets they own; the interview is where that turns into the right kind
-of page: one unbroken world, distinct scenes, printed chapters, a live surface.
-The skill can do any of them. The interview decides which.
+Write the answers into `<workspace>/builds/<name>/BRIEF.md` in their words. BRIEF.md also
+gets, from Steps 1 and 2: the journey, the feeling curve, the peak, the sentence "it's
+the site where ___" filled with an experience rather than a device name, and any stretch
+of deliberate stillness (so the harness result can be read correctly).
 
-Keep it short. Eight questions, asked in one pass:
+If the owner cannot be reached and the run is unattended, answer the eight questions in
+the brand's voice, put `Self-authored, not interviewed` at the top of BRIEF.md and say so
+in the report. That is a fallback, not a shortcut.
 
-1. **Vibe in three to five words**, plus up to three references from any medium.
-   A film, an album cover, a shop, a magazine, a game. Not "sites you like":
-   naming sites is how a page ends up looking like an existing site.
-2. **The scroll journey, section by section, in their words.** What the visitor
-   should hit first, what comes next, what the last thing is. Their sequence,
-   not a menu you offered.
-3. **The energy curve.** Where it should feel calm, where it should feel
-   intense. A page that is loud the whole way is as flat as one that is quiet
-   the whole way.
-4. **How should someone feel while scrolling, stage by stage, and what is the
-   ONE moment they should remember?** Energy is loudness. This is emotion, and
-   the two do not line up: on a loud page the quiet act can be the most intense.
-   The stage-by-stage answer becomes the feeling curve, the one moment becomes
-   the peak. Both are required in BRIEF.md. See [references/feel.md](references/feel.md).
-5. **One thing this site should do that no site they have seen does.** This is
-   the seed of the signature move. Push for a real answer; "be memorable" is not
-   one.
-6. **How far from premium-minimal they want to go.** Offer the range in
-   [uniqueness.md §5](references/uniqueness.md): brutalist, maximalist, playful,
-   retro, dense, editorial, premium-minimal. Their answer governs the aesthetic
-   family, not your taste.
-7. **One unbroken world, or distinct scenes?** Should the whole page feel like
-   one continuous place the scroll flies through (worldflight, see
-   [references/worldflight.md](references/worldflight.md)), or like separate
-   scenes, chapters, or cuts? This is the single biggest structural fork, and it
-   is their call, not a device you pick later. Offer both plainly; neither is
-   the default.
-8. **What assets do they already have?** Footage, photos, product shots, a
-   brand kit, clips of themselves. Real assets anchor the world and cut
-   generation cost; the answer decides what gets graded and encoded versus
-   generated. "Nothing" is a fine answer and means a fully generated world.
-
-Write the answers into `<workspace>/builds/<name>/BRIEF.md` before any act planning, in
-their words, not paraphrased into marketing prose. Everything downstream reads
-from that file.
-
-BRIEF.md must contain, at minimum:
-
-- The eight interview answers, verbatim.
-- **The feeling curve.** One line per act: the emotion, then what on screen
-  causes it. Written before the acts exist, added to as the score fills in.
-- **The peak.** The one moment, written as the sentence a visitor would say to
-  a friend, plus which act it lives in.
-- **The completed tell-someone sentence.** "It's the site where ___", filled
-  with an experience, not a device name.
-- Any authored silence, so the verification pass can tell it from dead scroll.
-
-[references/feel.md](references/feel.md) is the spec for all four.
-
-**If the human is genuinely unreachable** and the run is fully autonomous, write
-BRIEF.md yourself: answer all eight questions in the brand's voice, mark the file
-`Self-authored, not interviewed` at the top, and say so in the final report. A
-self-authored brief is a fallback, never the plan.
-
-## Bootstrap
-
-Environment, not a stage of the work. Do it once the interview is answered and
-before Step 1.
-
-**Run the preflight rather than checking by hand.** It knows the failure modes
-that otherwise surface later as misleading errors, chiefly a stripped ffmpeg
-that reports a missing filter as a syntax error in your command:
+## Setup
 
 ```bash
-node <skill>/scripts/doctor.mjs
+node <skill>/scripts/doctor.mjs              # node, full ffmpeg, Chrome, playwright-core, workspace
+node <skill>/scripts/workspace.mjs --ensure  # resolve the workspace, seed FINGERPRINTS.md
 ```
 
-It reports node, a full ffmpeg build, playwright and Chrome, the API key, and
-the resolved workspace. Required failures exit non-zero. Say plainly which items
-are missing rather than working around them silently.
+The workspace is resolved from `SCROLLCRAFT_HOME`, then the nearest `.scrollcraft.json`
+(`{"workspace": "path"}`), then `<git root>/scrollcraft`. Builds go in
+`<workspace>/builds/<name>/`, the registry is `<workspace>/FINGERPRINTS.md`.
 
-### The workspace
+Copy `engine/scrollcraft.js` and `engine/scrollcraft.css` into the build. Theme with
+tokens in the page's own stylesheet. If a build needs behavior the engine lacks, write it
+in the page and drive it from `--sc-p` or the engine events. Never fork the engine.
 
-Builds and the fingerprint registry live in one directory, and **it is resolved,
-never assumed**:
+If the brand has a folder in the project (logo, palette, fonts, product shots, hard rules
+such as "no invented numbers"), read it now. Its rules beat anything in this skill.
 
-```bash
-node <skill>/scripts/workspace.mjs --ensure     # prints it, creates it, seeds the registry
-```
+## Step 1: The brief and the journey
 
-Resolution order, first hit wins:
+The interview covered feel and sequence. Now settle the content. Ask only what is still
+missing:
 
-1. `SCROLLCRAFT_HOME`
-2. the nearest `.scrollcraft.json` walking up from the cwd, `{ "workspace": "..." }`
-3. `<project root>/scrollcraft`, where the project root is the nearest ancestor
-   holding a `.git`
+1. What is this and who is it for, in one or two sentences?
+2. The one belief the reader should hold by the end. If there are three, ask which wins.
+3. The one action. One label for it, used everywhere.
+4. Art direction: offer the looks in `references/assets.md` and say they can bring their own.
 
-So a build folder is `<workspace>/builds/<name>/` and the registry is
-`<workspace>/FINGERPRINTS.md`. The registry starts **empty**: the gate exists to
-stop you repeating yourself, so your first build has nothing to clear.
+Never offer a menu of invented industries or audiences. Let them describe the business.
 
-If you already keep builds somewhere else, drop a `.scrollcraft.json` at your
-project root pointing at it and nothing moves.
-
-### The rest
-
-1. `KIE_AI_API_KEY`, **only if you are generating assets.** A build from the
-   user's own photos and footage needs no key and no spend, and that is a
-   first-class route, not a fallback. Confirm balance with
-   `node <skill>/scripts/kie.mjs probe`. A still costs cents and a 5s clip costs
-   more; a six-act page with two clips is a small spend, not a large one.
-2. A brand kit if one exists (colours, logo, type, existing product shots). If
-   the brand has a folder in this repo, read it before generating anything, and
-   obey its hard rules. A brand that forbids invented numbers means no stat
-   counters, however good they look.
-
-Copy `engine/scrollcraft.js` and `engine/scrollcraft.css` into the build folder.
-Never edit the engine per-project; it is the mechanism. Theme it with tokens and
-write your own markup.
-
-## Step 1: The brief, journey first
-
-The subject is the user's to state. Ask it open, in plain prose, never as a
-fabricated multiple-choice list of industries: a made-up menu biases them and
-reads as you deciding their business for them.
-
-Step 0 already covered vibe, sequence, energy and range. Do not ask any of it
-again. Ask only what you cannot sensibly default:
-
-1. **What is this, and who is it for?** One or two sentences in their words.
-2. **What must the visitor believe by the end?** The single sentence the page
-   exists to install. Not a feature list. If they give three, make them pick.
-3. **What does the visitor do next?** One action. One label for it, used
-   everywhere on the page.
-4. **What do you already have?** Logo, palette, photography, product shots,
-   footage, a brand doc. Real assets beat generated ones every time.
-5. **Art direction**: offer the worlds in [references/worlds.md](references/worlds.md)
-   as a real choice, and say they can go their own way.
-
-Then write the **journey** before anything else: four to seven beats, each one a
-shift in what the visitor knows or feels.
+Then write the journey: four to seven beats, each a shift in what the reader knows or
+feels. For example:
 
 ```
-1  Recognition   they see their own morning
-2  Tension       the cost of it, named plainly
-3  Turn          the thing that changes
-4  Substance     why it holds up
-5  Range         what they can choose
-6  Commitment    the one action
+1  Recognition   they see their own Tuesday
+2  Cost          what it is costing them, said plainly
+3  Turn          what changes
+4  Proof         why it holds up
+5  Choice        what they can pick
+6  Action        the one thing to do next
 ```
 
-Beats are the spine. Sections serve beats; a section that serves no beat is cut,
-however nice the shot is. Show the journey to the user and get it right before
-generating a single asset, because assets are the expensive part and the journey
-determines every one of them.
+Every section must serve a beat. A beautiful shot with no beat gets cut. Agree the
+journey with the owner before spending anything on assets.
 
-## Step 2: Grammar, gate, then score
+## Step 2: Grammar, gate, curve, score
 
-Three things in order, and the first two come before any act planning. Full
-detail in [references/uniqueness.md](references/uniqueness.md).
+In this order. Detail in `references/grammars.md` and `references/feeling.md`.
 
-**Pick a grammar.** Eight of them, and they are mutually exclusive because each
-one forbids things the others require. Filmic one-shot is the one the first four
-builds all used, so choosing it again means saying in the report why the other
-seven did not fit the interview. Nav, hero and close all follow from the
-grammar; they are not decided separately.
+1. **Pick one page grammar** from the eight. Each forbids things another needs, so they do
+   not blend. Write one line per rejected grammar saying why it lost. Navigation, hero
+   and close follow from the choice.
+2. **Invent the signature interaction.** Something only this site does, built in the page
+   script. Interview answer 5 is the seed. A recoloured spotlight or a retuned tilt does
+   not count.
+3. **Run the fingerprint gate.** The plan must differ from every row of the registry on
+   four of six dimensions (grammar, nav, hero device, act shape, close, signature). Fail
+   means change the plan. Never edit a row.
+4. **Write the feeling curve,** one line per act: the emotion and what on screen causes it.
+   Mark the peak. Adjacent acts with the same feeling means one of them goes.
+5. **Score it,** one row per beat:
 
-**Invent the signature move.** One bespoke interaction that lives on this site
-alone, coded in the page, not a parameter change to a kit device. Question 5 of
-the interview is the seed. The engine stays untouched.
+| Beat | Device | Feeling it causes | Why this device |
+|---|---|---|---|
+| Recognition | `scrub` | "that's me" | their own morning moving under their hand |
+| Cost | `pin` + `kinetic` | unease | the frame stops, the sentence assembles |
+| Turn | `reveal` | relief | a wipe is a change of state |
 
-**Run the fingerprint gate.** Read your registry at
-`<workspace>/FINGERPRINTS.md` (see **The workspace** in Bootstrap; run
-`node <skill>/scripts/workspace.mjs` to print the path). The planned build must differ
-from **every** existing row on at least 4 of 6 dimensions: grammar, nav
-treatment, hero device, act-sequence shape, close pattern, signature move. Four
-against each row individually. If it fails, change the plan, not the log.
+Check the score before building:
 
-**Write the feeling curve before the score table.** One line per act: the
-emotion, then what causes it. Curve first, acts second, because a device chosen
-before the feeling is a device looking for a reason. Two adjacent acts with the
-same feeling means one is filler, and it is cheaper to cut it here than after
-the assets exist. Name the peak in the same pass and give it the largest span on
-the page. Full method in [references/feel.md](references/feel.md).
+- The grammar's bans hold, even where a banned device would have been nice.
+- Four or more device families, none twice in a row, at most two `scrub` acts.
+- The peak has the largest span and the act before it is quieter.
+- Total length 8 to 14 viewport heights. Longer reads as slower, not deeper.
+- Act count and length are not the band the registry says earlier builds keep landing in.
 
-Then assign each beat a device. Do it deliberately and write it down as a table:
+## Step 3: Assets
 
-| Beat | Device | Why this one |
-|---|---|---|
-| Recognition | `scrub` | The camera moving under the reader's own hand is the strongest possible open |
-| Tension | `pin` + kinetic | Copy assembles line by line while the frame holds still |
-| Turn | `reveal` | A wipe is a change of state, which is what this beat is |
-| Substance | `scrub` (macro) | Texture at a scale the eye cannot get otherwise |
-| Range | `pan` | Lateral travel reads as "options", vertical reads as "argument" |
-| Commitment | `pin` + pointer | The page stops moving and starts responding |
+Full method in `references/assets.md`. The short version:
 
-That table is a **filmic** score. It is the right shape for one grammar and the
-wrong shape for the other seven, so read your grammar's leans-on and bans list
-before filling in a row.
+- **Owned material first.** The owner's footage and photos are cheaper and more
+  convincing than anything generated. Grade and encode them.
+- **Generated material through the `generate` skill,** which picks the model, quotes the
+  cost before any paid video and logs every output. One shared style block, pasted
+  unchanged into every prompt, keeps separate images looking like one shoot.
+- **Open every asset and look at it** before it goes on the page. Rerolling is cheap.
+- **Encode for scrubbing:** `bash <skill>/scripts/encode.sh in.mp4 assets/01.mp4` and
+  `... assets/01-m.mp4 mobile`. Ordinary web encodes play fine and scrub badly.
+- **Build depth with layers.** A scene split into planes that move at slightly different
+  rates, with the product between the middle and front planes, is the cheapest premium
+  signal there is.
+- **Phones get their own crops,** portrait clips and stills, not the desktop frame
+  squeezed.
 
-Checks before you build:
+## Step 4: Build
 
-- The grammar's bans hold. A grammar that forbids `pin` forbids it here too,
-  however well it would have worked.
-- Four or more distinct device families. Fewer means the page has one idea.
-- No device family twice in a row.
-- At most two `scrub` acts. Video is the heaviest thing on the page, and the
-  third one stops being a surprise.
-- No two adjacent acts carry the same feeling. If they do, one is filler.
-- One act is the peak and it has the largest span by a visible margin. The act
-  before it is quieter than it is.
-- Every act earns its scroll span. Total page length 8 to 14 viewport-heights.
-  Longer is not more immersive, it is slower.
-- The act count and total length do not land in the 6-to-7 acts at 13.6-13.8vh
-  band that all four prior builds hit. That band is a fingerprint dimension now.
+Start from `templates/page.html`. Write real `<h1>`, `<p>`, `<a>` and `<button>` in
+reading order and mark them with `data-sc-*` attributes. The engine reads them and never
+generates markup, which is what keeps every build different. Device reference:
+`references/devices.md`. Read `references/taste.md` before writing CSS and apply it
+without narrating it.
 
-## Step 3: Generate the assets
-
-Full pipeline, prompt scaffolds and model notes: [references/assets.md](references/assets.md).
-
-Short version:
-
-```bash
-node <skill>/scripts/kie.mjs still "<style preamble>\n\n<scene>" out/01-hero.png --ar 16:9 [--ref brand-can.png]
-node <skill>/scripts/kie.mjs shot  "<camera move>" out/01-hero.png out/01.mp4 --dur 5
-bash  <skill>/scripts/encode.sh out/01.mp4 assets/01.mp4
-bash  <skill>/scripts/encode.sh out/01.mp4 assets/01-m.mp4 mobile
-```
-
-Four things that decide whether this looks premium or generated:
-
-- **One style preamble, reused verbatim in every prompt.** This is what makes
-  six separate images look like one shoot. Write it once, never paraphrase it.
-- **Look at every asset before you use it.** Read the PNG. Generation is cheap
-  and rerolling is cheaper than shipping a bad frame.
-- **Encode for scrubbing, not playback.** `encode.sh` sets a dense GOP because
-  seeking walks from the previous keyframe. A normal web encode plays perfectly
-  and scrubs like mud.
-- **Layer the hero.** Cut the scene into planes that scroll at slightly
-  different rates, with the product parked between the mid and foreground
-  planes. Depth from differential movement is the cheapest premium signal on
-  the page. The recipe and its traps are under `parallax` in
-  [references/devices.md](references/devices.md).
-
-## Step 4: Build the page
-
-Write real HTML. Real `<h1>`, real `<p>`, real links, real reading order. The
-engine reads `data-sc-*` attributes off your markup and drives it; it never
-generates DOM. A runtime that builds the page from a config object is exactly
-why every site built on one looks the same.
-
-Start from `references/template.html`. The device patterns are in
-[references/devices.md](references/devices.md); the spacing, type, depth and
-colour rules are in [references/taste.md](references/taste.md). Read taste.md
-before writing markup, not after, and build without announcing the checklist.
-
-Theme by overriding tokens, six values and two fonts:
+Theme with tokens:
 
 ```css
 :root {
-  --sc-canvas: #0A0806;  --sc-surface: #16110E;
-  --sc-ink:    #F5EBDD;  --sc-ink-soft: #A2968A;
-  --sc-accent: #FF5A3D;  --sc-accent-ink: #15110F;
-  --sc-font-display: "Archivo", system-ui, sans-serif;
-  --sc-font-text:    "Geist", system-ui, sans-serif;
+  --sc-canvas: #0e0d0c;  --sc-surface: #191715;
+  --sc-ink: #f3eee7;     --sc-ink-soft: #a89f95;
+  --sc-accent: #e4572e;  --sc-accent-ink: #140f0c;
+  --sc-font-display: "Fraunces", Georgia, serif;
+  --sc-font-text: "Inter", system-ui, sans-serif;
 }
 ```
 
-**Generated footage underneath, code on top (2026-10-08).** The premium hybrid is
-AI video or stills as the base plane with code-drawn motion layered over it:
-paths that draw, a mascot or object that follows the cursor and the scroll, live
-labels, counters. The footage gives the realism and the code gives the
-interactivity, which footage alone never has. Rules for the code layer:
+**Footage underneath, code on top.** The strongest builds put generated or filmed video
+as the base layer and draw live elements over it in code: a path that traces as you
+scroll, an object that follows the pointer, labels that point at things, numbers that
+count. Footage gives realism, code gives response. Rules for the code layer:
 
-- **Every moving element has a job.** It points at something, explains
-  something, or answers the pointer. Motion that only decorates comes out.
-- **One render function per section.** A section's loop is one function of time
-  (or `--sc-p`), so it can be seeked, reduced and tested on its own.
-- **A loop's last frame equals its first.** Draw ambient loops in code and close
-  them exactly, or the seam shows every cycle. Same for any generated clip that
-  loops: give it the same start and end frame (`--ref` and `--end-frame` on
-  `seedance-2.5` / `kling` in `/generate`).
+- Every moving element has a job: it points at something, explains something or answers
+  the reader. Pure decoration comes out.
+- One render function per section, a pure function of time or `--sc-p`, so it can be
+  seeked, reduced and tested alone.
+- Loops close exactly: the last frame equals the first. The same goes for any looping
+  generated clip (give it matching start and end frames).
 
-**Ship an X-ray toggle.** Every build gets a dev-only switch (`?xray` in the URL,
-or the `x` key) that tints each layer by where it came from and labels it:
-generated video, generated still, real asset, code. Mark layers with
-`data-sc-src="video|still|real|code"` and let the toggle read that. It turns
-"what is this page made of" into one screenshot. Use it in Step 5 to check the
-asset budget went to the peak, and show it to the client when they ask what was
-custom-built. It is invisible unless asked for, so it ships.
+**Mark provenance.** Put `data-sc-src="video|still|real|code"` on every visual layer.
+`?xray` in the URL or the `x` key tints and labels each layer by source. Use it in Step 5
+to check that the asset budget went to the peak, and to show a client what was built for
+them. It is invisible until asked for, so it ships.
 
-## Step 5: Verify by scrolling it
+## Step 5: Verify by scrolling
 
-Not optional, and not "it should work." A scroll page has no single state:
-every position is a different frame, and the failures live between the two you
-happened to look at. Full procedure: [references/verify.md](references/verify.md).
+Procedure and failure catalogue: `references/verify.md`.
 
 ```bash
-cd <build project> && npm i playwright-core     # once
+cd <build>   # playwright-core must resolve from here: npm i playwright-core
 node <skill>/scripts/serve.mjs --root . --port 4500 &
-node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/shots
-node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/mobile --width 390 --height 844
+node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/desktop
+node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/phone --width 390 --height 844
 node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/reduced --reduced-motion
 ```
 
-The harness walks each act at six positions, waits for the scrub video to
-actually settle, and reports **dead scroll**, **cues that never reach full
-opacity**, and **contrast measured on the composited page at the brightest
-frame under each line**. It writes a contact sheet.
+The harness samples every act, every cue's plateau and the gaps between, waits for clips
+and transitions to settle, and reports dead scroll, frozen clips, cues that never reach
+full opacity, composited text contrast, sideways overflow and console errors. Then:
 
-Then do the part the harness cannot: **read `sheet.png`.** It proves a clip
-advances; it cannot tell you the composition is good, the motion is smooth, or
-the page means anything. Also tab through for focus order.
+1. **Read every contact sheet.** The harness proves frames change and text is legible. It
+   cannot judge composition, smoothness or meaning.
+2. **Tab through the page** for focus order and visible focus.
+3. **Run the feel check** (`references/feeling.md`): scroll cold, write one word per act,
+   then compare with the curve in BRIEF.md. Where they disagree, change the page.
+4. **Say what was not covered.** Headless Chrome is not a phone. Name it in the report,
+   and when a phone bug is reported, deploy `templates/phone-check.html` beside the site
+   in the first round and let the device answer.
 
-**Then run the feel check** ([references/feel.md §6](references/feel.md)). Scroll
-the page cold, write one word per act for what you felt, and only then open
-BRIEF.md and diff it against the intended curve. Where they disagree the page is
-wrong, not the brief. Confirm on the sheet that the peak is the largest visual
-change and holds the most scroll room, and that the last screen resolves instead
-of fading to nothing.
+Fix, re-shoot, repeat until clean or until each remaining finding is explained.
 
-**And say what a green run does not cover: a real phone.** Headless Chrome
-cannot reproduce an iPhone's video decoder, autoplay policy, Low Power Mode,
-or touch scrolling; a build once shipped four green rounds while the hero clip
-sat frozen on the actual device. Mobile is a first-class target throughout,
-not a pass at the end: portrait phone clips, touch-tuned lerp, grown tap
-targets are all authored (see assets.md and verify.md). When any mobile defect
-is reported, deploy `references/device-diag.html` beside the site on the
-**first** round and let the device answer, rather than theorising from a
-machine that cannot reproduce the failure. The full iOS clip-lifecycle notes
-live in verify.md, "The phone is a different machine".
+## Ship blockers
 
-Fix what you found and shoot it again. Report what you actually verified and
-what you did not.
-
-## Hard rules
-
-Ship-blockers, not preferences. Each one is a thing that makes a page read as
-machine-made.
-
-| Never | Instead |
+| Never | Do this |
 |---|---|
-| Clay diorama / low-poly / claymation as the default world | Photographic. See worlds.md |
-| A "scroll" cue, arrow, or animated mouse icon | Nothing. They are looking at the hero; they know |
-| `01 / 06` section counters | Delete them. Sequence is not information here |
-| An eyebrow above every section heading | At most one per three sections. The heading carries itself |
-| Em dash anywhere visible | Period, comma, colon, or parentheses |
-| Centred copy in every act | Vary the anchor: lead, trail, centre, split |
-| The same device twice in a row | Score the journey properly in Step 2 |
-| Generating anything before the human has been interviewed | Run Step 0. Write `BRIEF.md`, or mark it self-authored |
-| A page with no engineered peak, or with three competing ones | One peak. It gets the asset budget, the silence before it, and the most scroll room. See feel.md §2 |
-| An ending that trails off, fades out, or just becomes a footer | The close resolves and holds. The last feeling is the one they carry |
-| Planning acts before the feeling curve exists | Curve first, devices second. See feel.md §1 |
-| Shipping without one bespoke signature move | Invent one. A recoloured spotlight or a retuned tilt is not one. See uniqueness.md §3 |
-| A build that clears fewer than 4 of 6 fingerprint dimensions against any existing row | Change the plan, not `FINGERPRINTS.md` |
-| Editing the engine to get a bespoke behaviour | Bespoke JS in the page, driven off `--sc-p` and your own `data-sc-*` |
-| Reaching for filmic one-shot because it is what the last build did | Pick from all eight grammars, and say why the other seven lost |
-| A full-frame dark overlay to fix contrast | A scrim only where the text sits |
-| Text baked into a generated image | Real markup, always. It is selectable, translatable and sharp |
-| Invented statistics in a counter | Only real numbers. No number, no counter |
-| `transition: all`, or animating width/height/top/left | `transform` and `opacity`; `clip-path` for wipes |
-| Gradient text, neon glow, zero-offset coloured halo shadows | Weight and size for emphasis; shadows with offset and blur |
-| Autoplaying audio, or any audio at all on a scrub clip | Strip the track. `encode.sh` already does |
-| A moving element with no job, or a loop whose last frame is not its first | Cut it, or close the loop exactly. See Step 4 |
-| Layers with no `data-sc-src`, so the X-ray toggle shows nothing | Mark every layer video, still, real or code |
-| Shipping without running Step 5 | Run Step 5 |
+| Build or generate before the interview | Step 0, or a brief marked self-authored |
+| A clay or low-poly world by default | Photographic, unless the brand is drawn |
+| A "scroll" prompt, arrow or mouse icon | Nothing. The reader is already looking at the hero |
+| `01 / 06` section counters or an eyebrow on every heading | Delete them. At most one eyebrow per three sections |
+| Em dashes in visible copy | Period, comma, colon or parentheses |
+| Every act centered | Vary the anchor: lead, trail, center, split |
+| The same device twice in a row | Re-score Step 2 |
+| No peak, or three competing ones | One peak with the most room, the best assets and quiet before it |
+| An ending that fades into a footer | A close that resolves and holds |
+| No signature interaction, or a retuned stock device | Invent one in the page script |
+| Failing the fingerprint gate | Change the plan, never the registry |
+| Defaulting to the filmic grammar | Pick from all eight and say why seven lost |
+| Editing the engine | Page script driven by `--sc-p` and events |
+| A full-frame dark overlay for contrast | A scrim only behind the words |
+| Words baked into an image | Real markup |
+| A counter with an invented number | Only supplied, checked numbers |
+| `transition: all` or animating width, height, top or left | `transform`, `opacity`, `clip-path` |
+| Gradient text, neon glow, zero-offset colored halos | Weight and size for emphasis, real offset shadows |
+| Audio on a scrub clip | `encode.sh` strips it |
+| A moving element with no job, or a loop with a visible seam | Cut it, or close the loop |
+| Layers without `data-sc-src` | Mark every layer |
+| Shipping without Step 5 | Run Step 5 |
 
-## Output
+## Report
 
-The build folder, including `BRIEF.md`, then a short report: the grammar and why
-the other seven lost, the signature move, the fingerprint gate result against
-each existing row, the journey, the feeling curve and the peak, the feel-check
-diff (intended curve against felt curve, and what you changed), the score table
-(device per beat), what you
-generated, what you verified with screenshots, and anything you could not
-verify. Say if the brief was self-authored rather than interviewed. Give the
-local URL. Keep it brief; the page is the deliverable.
+Keep it short; the page is the deliverable. Include: the grammar and why each other
+grammar lost, the signature interaction, the gate result against each registry row,
+the journey, the feeling curve and peak, the feel-check comparison and what changed
+because of it, the score table, the assets (owned, generated, cost), what the harness
+and the sheets showed, what was not verified, whether the brief was self-authored, and
+the local URL.
 
 Then append the build's row to `<workspace>/FINGERPRINTS.md`.
-
-Changes to the skill itself, and the build findings that drove them, are logged
-in [CHANGELOG.md](CHANGELOG.md).

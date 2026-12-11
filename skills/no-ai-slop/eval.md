@@ -1,69 +1,65 @@
-# No AI slop eval
+# no-ai-slop: the final read
 
-Use this after the rewrite. Answer each check with pass or fail. If any check fails, fix the draft before returning it.
+Run this after the last lint, against the text you are about to return. Mark every
+line pass or fail. One fail means fix the draft, lint again and come back here. Do it
+yourself in the same pass, no separate reviewer needed.
 
-For detect requests, make sure the response names each pattern found with a quoted line and a short fix, without rewriting the draft.
+## A. Truth
 
-## Editing principles
+1. Every number, name, client, result and quote in the draft was supplied by the
+   writer or comes from checked data. Gaps are marked `[needs number]`, never filled.
+2. Nothing was added: no new claim, example, opinion or source.
+3. Every qualification the writer needed is still there.
+4. `--allow-proof` was used only when the numbers were supplied or checked.
 
-1. Does the edit preserve the user's point without adding claims, examples, stats, quotes, or opinions?
-2. Does it preserve the writer's distinctive vocabulary, cadence, bluntness, humor, uncertainty, digressions, and level of polish?
-3. Does it leave strong human sentences alone instead of rewriting them for consistency or making every paragraph equally tidy?
-4. Is the amount of cutting proportional to the actual slop, with no aggressive compression that strips out character?
-5. Does the draft lead with what the reader needs while keeping personal setup that adds context, tension, or character?
-6. Are points front-loaded where that improves clarity without forcing every unit into the same structure?
-7. Do sentences earn their place, with concrete facts, protected details, and direct verbs where the draft supports them?
-8. Does the draft use active voice with human subjects where possible?
-9. Does the edit keep useful edge and preserve structure unless the structure was hurting the piece?
-10. Are genuinely tangled sentences fixed while clear spoken cadence, fragments, and changes in pace remain intact?
+## B. Voice
 
-## Words to cut
+5. The writer would recognize this as their own text.
+6. The voice markers you noted in step 2 of the pass survived.
+7. Good sentences were left alone. The amount of change matches the amount of slop.
+8. Opinions, jokes, bluntness and honest doubt are intact, not sanded into safe prose.
+9. Spoken rhythm, deliberate fragments and long clear sentences were kept.
 
-1. Are banned words, filler phrases, often-empty adverbs, and inflated claims removed unless quoted as examples?
+## C. Point and shape
 
-## Patterns to cut
+10. The reader meets the point early, unless the setup is a story or stake that earns
+    its place.
+11. The piece ends on a concrete point or the next step, not a recap or a kicker line.
+12. Structure was kept unless it hurt the reader, and any reorganising is explained.
+13. Paragraphs and sentences are not all the same length or the same build.
+14. Formatting follows the content: bullets for real lists only, no decorative bold, no
+    headings over tiny sections, no emoji headings.
 
-1. Are binary contrasts, negative listings, rhetorical setups, and throat-clearing openers removed?
-2. Are faux-insight setups, colon reveals, superficial analysis, fake-strong verbs, synonym cycling, dramatic fragments, and robotic rhythm fixed?
-3. Are importance puffery and weasel attribution replaced with plain facts and named sources, or flagged for the user when no source exists?
-4. Are fake-profound kicker lines deleted instead of rewritten into better metaphors?
-5. Are summary-recap endings cut so the piece ends on a concrete point, takeaway, or next action?
-6. Is formatting slop removed: Emoji headings, decorative bold, bullets that should be prose, headers over tiny sections?
-7. Are colons sentence case unless grammar, a proper noun, a title, or code requires otherwise?
-8. Are there zero em dashes, en dashes, spaced-hyphen dashes, and semicolons? (Drew's house rule. It overrides any "use sparingly" advice, including SlopMonster's.)
+## D. Patterns
 
-## Lint gate (slopmonster/tools/deslop.py)
+15. No binary contrasts, negative listings, colon reveals, question-and-answer setups,
+    lone-expert setups or drumming fragments.
+16. No banned vocabulary, filler phrases, assistant voice or ad clichés, except a
+    literal use named under What changed.
+17. No importance claims, trailing "-ing" significance, dressed-up verbs, hedged
+    benefits or unnamed authorities.
+18. One word per thing. No synonym cycling.
+19. No sentence carrying four or more hyphenated compounds.
+20. Each three-item list has three real, distinct items.
 
-1. Was the draft linted with `--house` before editing, and the final linted after the last edit?
-2. Is the final 5/5, or is every remaining finding a quoted literal or necessary use named under What changed?
-3. Is `--allow-proof` used only for numbers Drew supplied or that were checked, never to silence an invented one?
-4. Was the final read beyond the score? 5/5 means no scored pattern matched, not that it is clear, true, or in Drew's voice.
+## E. House rules
 
-## House rules (linted by `--house` unless marked manual)
+21. Zero em dashes, en dashes, dash-style hyphens and semicolons. Ranges read "4 to 9".
+22. Client messages say "I", not "we", unless a named team is meant.
+23. Greeting on the same line as the first sentence. No sign-off or signature on the
+    owner's own mail. Persona sequences carry exactly the block their spec names.
+24. Bare URLs in plain-text channels.
+25. No "say the word", no "where we landed", no filler "real".
+26. US spelling in client copy.
+27. Surface rules (client persona, per-client banned words, channel limits) were
+    checked and win over anything general here.
 
-1. Is the greeting fused to the first sentence on one line, with no sign-off, name, or signature block on Drew's own mail? (Templated and client-persona sequences keep their specified block: `--keep-signoff`.)
-2. Is it first person singular in client messages, "I" and never "we"? (Manual.)
-3. Are URLs bare, with no markdown link syntax, in plain-text channels?
-4. Are "say the word", "where we landed", and "real" as a modifier absent?
-5. Where SlopMonster guidance allows something Drew bans (em dashes, a closing summary, a sign-off), did Drew's rule win?
+## F. Lint and output
 
-## Tells from SlopMonster
-
-1. Are "whether you're X or Y", "that's where X comes in", "say goodbye to", "imagine a...", "more than just", "look no further", and "ready to get started" removed?
-2. Are hedged benefits ("helps you to", "can help you") and stacked hedges ("may potentially") replaced by one verb at the certainty the facts support?
-3. Is each three-item list ("faster, smarter, and better") kept only when all three items are real and distinct?
-4. Are stacks of four or more hyphenated compounds in one sentence broken up?
-5. Are process bleed ("I've analyzed your request and structured the following"), bold-lead bullets on every item, and equal-length paragraphs gone?
-6. Is a caveat bolted onto every claim trimmed to the one that matters, with necessary qualifications kept?
-7. Does the second sentence of a pair add something instead of relabeling the first, and does the opening answer the reader's first question?
-8. Is every customer count, rating, testimonial, or result real and supplied, with `[needs number]` marking gaps instead of guesses?
-9. Was each marketing-speak word (delve, tapestry, testament, myriad, plethora, holistic, synergy, unparalleled, bespoke, pivotal, showcase, compelling, intuitive, world-class, journey) replaced by a plainer word and not a synonym?
-
-## Final read
-
-1. Was the edit checked directly against this file without requiring separate editor and evaluator agents?
-2. Does the draft avoid robotic symmetry, repeated sentence shapes, and stacked punchy fragments?
-3. Would the writer recognize the edited draft as their own voice?
-4. Would the edited draft sound natural if read to a sharp colleague?
-5. Does the final output include the full edited draft and a short **What changed** section (final text only when running inline before a send)?
-6. For detect requests, does the response name each pattern with a quoted line and a short fix, without rewriting or claiming AI authorship, and without presenting the lint score as an AI verdict?
+28. The draft was linted before editing and the final text after the last change.
+29. The final is 5/5, or each remaining hit is named under What changed with its reason.
+30. Edit mode returns the full draft and a short What changed list. Inline mode
+    returns the final text and the lint line only.
+31. Audit mode names each pattern with a quoted line and a short fix, does not rewrite,
+    does not guess at authorship and does not present the score as an AI verdict.
+32. Read aloud to a sharp colleague, it would sound like a person talking.
